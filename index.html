@@ -399,7 +399,7 @@ function farmConnect(){
   farmDb.ref('smartfarm/control/pump').on('value',function(s){pumpCommand=s.val();if(pumpCommand&&pumpCommand.on===pumpWanted)pumpWanted=null;refreshLive()},function(e){pumpError=e.message;refreshLive()});
   farmDb.ref('smartfarm/telemetry/count').on('value',function(s){liveEggCount=s.val();paintEggCount()},function(){liveEggCount=null;paintEggCount()});
   farmDb.ref('smartfarm/telemetry/rgbColor').on('value',function(s){liveRGB=s.val();paintRGB()});
-  farmDb.ref('smartfarm/telemetry').on('value',function(s){telemetry=s.val();observeTelemetry();telemetryState=telemetry?'ข้อมูลจาก Firebase':'รอข้อมูลจาก ESP32';refreshLive()},function(e){telemetryState='อ่านข้อมูลไม่ได้: '+e.message;refreshLive()});
+  farmDb.ref('smartfarm/telemetry').on('value',function(s){telemetry=s.val();syncBoardClock(telemetry);observeTelemetry();telemetryState=telemetry?'ข้อมูลจาก Firebase':'รอข้อมูลจาก ESP32';refreshLive()},function(e){telemetryState='อ่านข้อมูลไม่ได้: '+e.message;refreshLive()});
   farmDb.ref('smartfarm/dashboard').on('value',function(snap){
     var v=snap.val();farmApplying=true;
     if(v){['zones','locations','pop','devs'].forEach(function(k){if(Array.isArray(v[k]))S[k]=v[k]});
@@ -478,8 +478,21 @@ function sendPump(on,mode){
  var seq=++pumpSeq; pumpWanted=mode==="auto"?null:on; pumpError=''; refreshLive();
  farmDb.ref('smartfarm/control/pump').set({on:on,mode:mode,updatedAt:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(seq!==pumpSeq)return;toast('ส่งคำสั่งแล้ว · รอ ESP32 ยืนยัน')}).catch(function(e){if(seq!==pumpSeq)return;pumpWanted=null;pumpError=e.message;refreshLive();toast('ส่งคำสั่งไม่สำเร็จ')});
 }
-function boardClock(t,fresh){
+var boardAnchorMs=null, boardAnchorTick=0;
+function syncBoardClock(t){
+ var ms=t&&t.boardTime;
+ if(!Number.isFinite(ms)){boardAnchorMs=null;return;}
+ if(ms!==boardAnchorMs){boardAnchorMs=ms;boardAnchorTick=performance.now();}
+}
+function paintBoardClock(){
+ var el=$('board-clock-live');if(!el)return;
+ var html=boardClockContent(telemetry||{},freshData());
+ if(el.innerHTML!==html)el.innerHTML=html;
+}
+function boardClock(t,fresh){return '<div id="board-clock-live">'+boardClockContent(t,fresh)+'</div>';}
+function boardClockContent(t,fresh){
  var ms=t.boardTime;
+ if(fresh&&ms===boardAnchorMs)ms+=Math.max(0,performance.now()-boardAnchorTick);
  if(!Number.isFinite(ms)||ms<1700000000000||ms>4102444800000)return '<div class="sub" style="margin-top:10px">🕒 รอซิงก์เวลาจาก ESP32</div>';
  var d=new Date(ms), zone='Asia/Bangkok';
  var date=d.toLocaleDateString('th-TH',{timeZone:zone,day:'numeric',month:'long',year:'numeric'});
@@ -645,7 +658,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&(S.menu||S.
 window.addEventListener("hashchange",function(){S.mob=false;S.menu=null;S.q="";render();$("main").scrollTop=0});
 var farmApp,farmAuth,activeUser=null;
 setInterval(function(){var next=thaiMonth();if(next!==currentMonth){var follow=monthKey===currentMonth;currentMonth=next;if(follow){monthKey=next;if(activeUser && farmDb)loadMonth();}if(activeUser)refreshLive();}},1000);
-applyTheme();render();setInterval(function(){if(activeUser && !document.querySelector(".shell").hidden)refreshLive()},5000);
+applyTheme();render();setInterval(paintBoardClock,250);setInterval(function(){if(activeUser && !document.querySelector(".shell").hidden)refreshLive()},5000);
 $("showPass").onclick=function(){var p=$("loginPassword");p.type=p.type==="password"?"text":"password";this.textContent=p.type==="password"?"แสดง":"ซ่อน"};
 try{farmApp=firebase.initializeApp(firebaseConfig);farmAuth=farmApp.auth();
 farmAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function(){
