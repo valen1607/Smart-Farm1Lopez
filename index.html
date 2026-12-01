@@ -458,10 +458,11 @@ function renderTop(){
 var liveRGB=null;
 var telemetry=null, telemetryState='รอข้อมูลจาก ESP32', telemetryConnected=false;
 var pumpCommand=null,pumpBusy=false,pumpError='',pumpWanted=null,pumpSeq=0;
-function sendPump(on){
+function sendPump(on,mode){
+ mode=mode||"manual";
  if(!farmDb||!telemetryConnected)return;
- var seq=++pumpSeq; pumpWanted=on; pumpError=''; refreshLive();
- farmDb.ref('smartfarm/control/pump').set({on:on,mode:'manual',updatedAt:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(seq!==pumpSeq)return;toast('ส่งคำสั่งแล้ว')}).catch(function(e){if(seq!==pumpSeq)return;pumpWanted=null;pumpError=e.message;refreshLive();toast('ส่งคำสั่งไม่สำเร็จ')});
+ var seq=++pumpSeq; pumpWanted=mode==="auto"?null:on; pumpError=''; refreshLive();
+ farmDb.ref('smartfarm/control/pump').set({on:on,mode:mode,updatedAt:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(seq!==pumpSeq)return;toast('ส่งคำสั่งแล้ว')}).catch(function(e){if(seq!==pumpSeq)return;pumpWanted=null;pumpError=e.message;refreshLive();toast('ส่งคำสั่งไม่สำเร็จ')});
 }
 function liveCards(){
  var t=telemetry||{}, age=typeof t.updatedAt==='number'?Date.now()-t.updatedAt:Infinity;
@@ -470,6 +471,9 @@ function liveCards(){
  function num(k,unit){return typeof t[k]==='number'&&Number.isFinite(t[k])?esc(t[k])+unit:'—'}
  function lcdNum(k,w){return (typeof t[k]==='number'&&Number.isFinite(t[k])?t[k].toFixed(1):'--.-').padStart(w,' ').replace(/ /g,'&nbsp;')}
  var colors={RED:'#ff0000',GREEN:'#00ff00',BLUE:'#0000ff',YELLOW:'#ffff00',CYAN:'#00ffff',PURPLE:'#ff00ff',WHITE:'#ffffff'};
+ var soil=typeof t.soilMoisture==='number'&&Number.isFinite(t.soilMoisture)?Math.max(0,Math.min(100,t.soilMoisture)):null;
+ var soilLabel=soil===null?'รอข้อมูล':soil<30?'ดินแห้ง':soil<70?'ความชื้นปานกลาง':'ดินชื้น';
+ var soilColor=soil===null?'#888':soil<30?'#e6a23c':soil<70?'#36b879':'#4299ef';
  var desired=pumpWanted!==null?pumpWanted:pumpCommand&&typeof pumpCommand.on==='boolean'?pumpCommand.on:null;
  var color=Object.prototype.hasOwnProperty.call(colors,liveRGB)?liveRGB:'—';
  function tile(icon,name,pin,value,detail){return '<article class="card iot-tile"><div class="head"><span class="iot-icon">'+icon+'</span><span class="sub">'+pin+'</span></div><h2>'+name+'</h2><div class="iot-value">'+value+'</div><div class="sub">'+detail+'</div></article>'}
@@ -479,7 +483,8 @@ function liveCards(){
  tile('💧','DHT11 · ความชื้น','GPIO 17',num('humidity',' %'),'ความชื้นสัมพัทธ์')+
  tile('📡','HC-SR04 · ระยะทาง','GPIO 18 / 19',num('distance',' cm'),'ตรวจจับวัตถุที่ผ่านเซ็นเซอร์')+
  tile('🥚','จำนวนไข่','HC-SR04',num('count',' ฟอง'),fresh?'อัปเดตจากตัวนับเดียวกับ LCD':'รอข้อมูลล่าสุดจาก ESP32')+
- '<article class="card iot-tile pump-tile"><div class="head"><span class="iot-icon">💧</span><span class="sub">GPIO 26 · Relay</span></div><h2>ควบคุมปั๊มน้ำ</h2><div class="iot-value">'+(desired!==null?(desired?'เปิด (ON)':'ปิด (OFF)'):'—')+'</div><div class="sub">สถานะคำสั่ง · Manual</div><div class="pump-actions"><button data-k="pump:on" '+(!telemetryConnected?'disabled':'')+'>⏻ เปิดปั๊มน้ำ</button><button data-k="pump:off" '+(!telemetryConnected?'disabled':'')+'>■ ปิดปั๊มน้ำ</button></div><div class="sub">คำสั่งล่าสุด: '+(pumpCommand&&typeof pumpCommand.on==='boolean'?(pumpCommand.on?'ON':'OFF'):'ยังไม่มี')+' · '+(pumpError?esc(pumpError):!telemetryConnected?'ไม่ได้เชื่อมต่อ Firebase':'สถานะจริง: '+(fresh&&typeof t.pumpStatus==='boolean'?(t.pumpStatus?'ON':'OFF'):'—'))+'</div></article>'+
+ tile('🌱','ความชื้นในดิน','GPIO 34',num('soilMoisture',' %'),'<div style="height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin-bottom:10px"><div style="height:100%;width:'+(soil===null?0:soil)+'%;background:'+soilColor+'"></div></div>'+soilLabel+' · ADC: '+num('soilRaw',''))+
+ '<article class="card iot-tile pump-tile"><div class="head"><span class="iot-icon">💧</span><span class="sub">GPIO 26 · Relay</span></div><h2>ควบคุมปั๊มน้ำ</h2><div class="iot-value">'+(fresh&&typeof t.pumpStatus==='boolean'?(t.pumpStatus?'เปิด (ON)':'ปิด (OFF)'):'—')+'</div><div class="sub">สถานะจาก ESP32 · '+(fresh&&t.pumpMode==='auto'?'AUTO':fresh&&t.pumpMode==='manual'?'MANUAL':'—')+'</div><div class="pump-actions"><button data-k="pump:on" '+(!fresh?'disabled':'')+'>เปิดปั๊ม</button><button data-k="pump:off" '+(!telemetryConnected?'disabled':'')+'>ปิดปั๊ม</button></div><div class="pump-actions"><button data-k="pump:auto" '+(!fresh||soil===null?'disabled':'')+'>AUTO</button><button data-k="pump:manual" '+(!telemetryConnected?'disabled':'')+'>MANUAL</button></div><div class="sub">คำสั่งล่าสุด: '+(pumpCommand?(pumpCommand.mode==='auto'?'AUTO':pumpCommand.on?'ON':'OFF / MANUAL'):'—')+' · '+(pumpError?esc(pumpError):'รอสถานะยืนยันจาก ESP32')+'</div><div class="sub">AUTO: ต่ำกว่า 30% เปิด · 70% ขึ้นไปปิด · ทำงานสูงสุด 10 วินาที พัก 30 วินาที</div></article>'+
  '</div><p class="sub">ข้อมูลจาก Firebase: smartfarm/telemetry · '+(Number.isFinite(t.updatedAt)?esc(new Date(t.updatedAt).toLocaleString('th-TH')):'ยังไม่มีเวลาอัปเดต')+'</p></section>';
 }
 function paintRGB(){var colors={RED:"#ff0000",GREEN:"#00ff00",BLUE:"#0000ff",YELLOW:"#ffff00",CYAN:"#00ffff",PURPLE:"#ff00ff",WHITE:"#ffffff"};var dot=$("live-rgb-dot"),name=$("live-rgb-name");if(dot&&name){dot.style.background=colors[liveRGB]||"transparent";name.textContent=colors[liveRGB]?liveRGB:"—";}}
@@ -569,6 +574,7 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-k]"),k=b&&b.dataset.k;
   if(!b){if(S.menu&&!e.target.closest(".pop")){S.menu=null;renderTop()}if(S.mob&&(e.target.id==="ov"||e.target.closest("#side nav a"))){S.mob=false;renderSide()}return}
   if(k==="pump:on"||k==="pump:off"){sendPump(k==="pump:on");return}
+  if(k==="pump:auto"||k==="pump:manual"){sendPump(false,k==="pump:auto"?"auto":"manual");return}
   S.qf=false;
   if(k==="col"){S.col=!S.col;render(k);return}
   if(k==="mob"){S.col=false;S.mob=!S.mob;S.menu=null;renderSide();renderTop();if(S.mob){var close=$('side').querySelector('.drawer-close');if(close)close.focus({preventScroll:true})}else{var toggle=$('top').querySelector('[data-k="mob"]');if(toggle)toggle.focus({preventScroll:true})}return}
