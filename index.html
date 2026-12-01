@@ -321,7 +321,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 @media(prefers-reduced-motion:reduce){.loginBeam{animation:none!important;opacity:.18;left:10vw;transform:rotate(-24deg)}}
 </style>
 <style>
-#loginGate{background:#050a0f url("stars-background.gif") center center / cover no-repeat !important;}
+#loginGate{background:#050a0f  !important;}
 #loginGate .loginLights,#loginGate::before,#loginGate::after{display:none!important}
 #loginGate .loginCard{background:linear-gradient(145deg,#182522e8,#11171eea);}
 </style>
@@ -329,14 +329,26 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 #loginGate{background:#050a0f!important;isolation:isolate} #loginGate .loginGifBackground{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;object-position:center;z-index:0;pointer-events:none;opacity:1;display:block} #loginGate .loginCard{position:relative;z-index:2;background:rgba(15,20,27,.72);backdrop-filter:blur(8px)}
 </style>
 <style>#loginGate .loginGifBackground{display:block!important;opacity:1!important;filter:none!important} #loginGate .loginCard{background:rgba(15,16,20,.68)!important}</style>
-<style>.iot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.iot-tile{min-height:170px}.iot-icon{font-size:26px}.iot-value{font-size:30px;font-weight:600;margin:12px 0;overflow-wrap:anywhere}.rgb-dot{display:inline-block;width:24px;height:24px;border-radius:50%;border:1px solid var(--bd)}.lcd-preview{background:#173ba0;color:#e3efff;font:clamp(12px,1.5vw,18px)/1.7 monospace;padding:12px;border:6px solid #235d43;border-radius:7px;white-space:nowrap}@media(max-width:850px){.iot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.iot-grid{grid-template-columns:1fr}}</style></head>
+<style>.iot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.iot-tile{min-height:170px}.iot-icon{font-size:26px}.iot-value{font-size:30px;font-weight:600;margin:12px 0;overflow-wrap:anywhere}.rgb-dot{display:inline-block;width:24px;height:24px;border-radius:50%;border:1px solid var(--bd)}.lcd-preview{background:#173ba0;color:#e3efff;font:clamp(12px,1.5vw,18px)/1.7 monospace;padding:12px;border:6px solid #235d43;border-radius:7px;white-space:nowrap}@media(max-width:850px){.iot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.iot-grid{grid-template-columns:1fr}}</style><style>#iot-live,#iot-live *,#iot-live *::before,#iot-live *::after{animation:none!important;transition:none!important;}</style></head>
 <body>
 
 
 <style>
-#blackHole{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse,#32175a 0%,#10182e 38%,#03040a 72%);pointer-events:none}
-#blackHole[hidden]{display:none!important}#blackHole .aura{position:absolute;width:min(85vw,500px);height:130px;border:2px solid #795cff;border-radius:50%;transform:rotate(-20deg);opacity:.6}#blackHole .orbit{position:absolute;width:min(75vw,380px);aspect-ratio:1;border:1px solid #45baff;border-radius:50%;opacity:.55}#blackHole .ring{position:absolute;width:min(48vw,240px);aspect-ratio:1;border-radius:50%;border:5px solid #825bff;border-top-color:#ffd79b;border-bottom-color:#55dfff;animation:liteSpin 1.4s linear infinite}#blackHole .core{position:absolute;width:min(32vw,160px);aspect-ratio:1;background:#000;border-radius:50%;border:2px solid #f6c88d;animation:liteGrow 1.5s ease-in forwards}#blackHole i{position:absolute;left:50%;top:50%;width:5px;height:2px;background:#a8dfff;animation:liteFall .9s linear infinite;animation-delay:var(--delay)}#blackHole .sucked-copy{position:absolute;left:50%;top:50%;width:min(300px,75vw);padding:20px;background:#171923;border:1px solid #967aff;border-radius:14px;color:white;text-align:center;animation:liteSuck .85s ease-in forwards}#loginGate.sucked{visibility:hidden!important}#loginGate.sucked *{animation:none!important}#loginGate.sucked .loginGifBackground{display:none!important}@keyframes liteSpin{to{transform:rotate(360deg)}}@keyframes liteGrow{0%,60%{transform:scale(1)}100%{transform:scale(5)}}@keyframes liteFall{from{transform:rotate(var(--a)) translateX(230px)}to{transform:rotate(calc(var(--a) + 60deg)) translateX(0);opacity:0}}@keyframes liteSuck{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) rotate(90deg) scale(.02);opacity:0}}@media(prefers-reduced-motion:reduce){#blackHole *{animation:none!important}}
-</style><div id="blackHole" hidden aria-hidden="true"><div class="aura"></div><div class="orbit"></div><div class="ring"></div><div class="core"></div></div><audio id="loginSound" src="login.mp3" preload="auto"></audio><div id="loginGate"><img class="loginGifBackground" src="stars-background.gif" alt="" aria-hidden="true" referrerpolicy="no-referrer"><div class="loginLights" aria-hidden="true"><i class="loginBeam" style="--y:15%;--tone:#45e9a2;--speed:7s;--delay:-1s"></i><i class="loginBeam" style="--y:38%;--tone:#36b9ff;--speed:9s;--delay:-4s"></i><i class="loginBeam" style="--y:62%;--tone:#68ffc2;--speed:8s;--delay:-6s"></i><i class="loginBeam" style="--y:85%;--tone:#437dff;--speed:10s;--delay:-2s"></i><i class="loginBeam" style="--y:105%;--tone:#45e9a2;--speed:6s;--delay:-4s"></i><i class="loginBeam" style="--y:125%;--tone:#36b9ff;--speed:11s;--delay:-8s"></i></div><form class="loginCard" id="loginForm"><div style="font-size:34px">🌱</div><h1>Smart Farm</h1><p>เข้าสู่ระบบเพื่อจัดการฟาร์มของคุณ</p><label for="loginEmail">อีเมล</label><input id="loginEmail" type="email" autocomplete="username" required><label for="loginPassword">รหัสผ่าน</label><div class="loginPass"><input id="loginPassword" type="password" autocomplete="current-password" required><button id="showPass" type="button">แสดง</button></div><button id="loginSubmit" type="submit" disabled>เข้าสู่ระบบ</button><div id="loginMsg" role="status">กำลังตรวจสอบบัญชี...</div></form></div><div class="shell" hidden><div class="frame">
+#loginGate{background:radial-gradient(ellipse,#20203c,#08090f 75%)!important;transition:none!important}
+#loginGate .loginCard{backdrop-filter:none!important;box-shadow:none!important;background:#181b25!important;animation:none!important}
+#loginGate .loginCard>div:first-child{animation:none!important}
+#loginGate .loginLights,#loginGate::before,#loginGate::after{display:none!important}
+#blackHole{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#090911;overflow:hidden;pointer-events:none}
+#blackHole[hidden]{display:none!important}
+#blackHole .aura{position:absolute;width:280px;height:280px;background:radial-gradient(circle,#000 25%,#39216b 38%,#263d70 48%,transparent 70%);border-radius:50%}
+#blackHole .orbit{position:absolute;width:270px;height:92px;border:2px solid #a78bfa;border-radius:50%;transform:rotate(-22deg)}
+#blackHole .ring{position:absolute;width:132px;height:132px;border:4px solid #7655c8;border-top-color:#ffd49b;border-bottom-color:#73dfff;border-radius:50%;animation:ultraSpin .65s linear infinite}
+#blackHole .core{position:absolute;width:120px;height:120px;background:#000;border-radius:50%}
+#blackHole .sucked-copy{position:absolute;background:#1c2030;border:1px solid #7665aa;border-radius:12px;padding:16px 28px;color:white;text-align:center;animation:ultraSuck .65s ease-in both}
+@keyframes ultraSpin{to{transform:rotate(360deg)}}
+@keyframes ultraSuck{from{transform:scale(1);opacity:1}to{transform:rotate(35deg) scale(.03);opacity:0}}
+@media(prefers-reduced-motion:reduce){#blackHole *{animation:none!important}}
+</style><div id="blackHole" hidden aria-hidden="true"><div class="aura"></div><div class="orbit"></div><div class="ring"></div><div class="core"></div></div><audio id="loginSound" src="login.mp3" preload="auto"></audio><div id="loginGate"><div class="loginLights" aria-hidden="true"><i class="loginBeam" style="--y:15%;--tone:#45e9a2;--speed:7s;--delay:-1s"></i><i class="loginBeam" style="--y:38%;--tone:#36b9ff;--speed:9s;--delay:-4s"></i><i class="loginBeam" style="--y:62%;--tone:#68ffc2;--speed:8s;--delay:-6s"></i><i class="loginBeam" style="--y:85%;--tone:#437dff;--speed:10s;--delay:-2s"></i><i class="loginBeam" style="--y:105%;--tone:#45e9a2;--speed:6s;--delay:-4s"></i><i class="loginBeam" style="--y:125%;--tone:#36b9ff;--speed:11s;--delay:-8s"></i></div><form class="loginCard" id="loginForm"><div style="font-size:34px">🌱</div><h1>Smart Farm</h1><p>เข้าสู่ระบบเพื่อจัดการฟาร์มของคุณ</p><label for="loginEmail">อีเมล</label><input id="loginEmail" type="email" autocomplete="username" required><label for="loginPassword">รหัสผ่าน</label><div class="loginPass"><input id="loginPassword" type="password" autocomplete="current-password" required><button id="showPass" type="button">แสดง</button></div><button id="loginSubmit" type="submit" disabled>เข้าสู่ระบบ</button><div id="loginMsg" role="status">กำลังตรวจสอบบัญชี...</div></form></div><div class="shell" hidden><div class="frame">
   <aside id="side" aria-label="เมนูหลัก"></aside>
   <div class="ov" id="ov"></div>
   <main id="main"><div class="top" id="top"></div><div id="page"></div></main>
@@ -368,7 +380,7 @@ function farmConnect(){
   if(!window.firebase)throw Error('โหลด Firebase SDK ไม่สำเร็จ');
   farmDb=farmApp.database();farmReady=false;
   farmDb.ref('.info/connected').on('value',function(s){telemetryConnected=s.val()===true;refreshLive()});
-  farmDb.ref('smartfarm/control/pump').on('value',function(s){pumpCommand=s.val();refreshLive()},function(e){pumpError=e.message;refreshLive()});
+  farmDb.ref('smartfarm/control/pump').on('value',function(s){pumpCommand=s.val();if(pumpCommand&&pumpCommand.on===pumpWanted)pumpWanted=null;refreshLive()},function(e){pumpError=e.message;refreshLive()});
   farmDb.ref('smartfarm/telemetry').on('value',function(s){telemetry=s.val();telemetryState=telemetry?'ข้อมูลจาก Firebase':'รอข้อมูลจาก ESP32';refreshLive()},function(e){telemetryState='อ่านข้อมูลไม่ได้: '+e.message;refreshLive()});
   farmDb.ref('smartfarm/dashboard').on('value',function(snap){
     var v=snap.val();farmApplying=true;
@@ -438,11 +450,11 @@ function renderTop(){
 
 /* ---------- pages ---------- */
 var telemetry=null, telemetryState='รอข้อมูลจาก ESP32', telemetryConnected=false;
-var pumpCommand=null,pumpBusy=false,pumpError='';
+var pumpCommand=null,pumpBusy=false,pumpError='',pumpWanted=null,pumpSeq=0;
 function sendPump(on){
- if(!farmDb||!telemetryConnected||pumpBusy)return;
- pumpBusy=true;pumpError='';refreshLive();
- farmDb.ref('smartfarm/control/pump').set({on:on,mode:'manual',updatedAt:firebase.database.ServerValue.TIMESTAMP}).then(function(){pumpBusy=false;refreshLive();toast('ส่งคำสั่งแล้ว รอ ESP32 ยืนยัน')}).catch(function(e){pumpBusy=false;pumpError=e.message;refreshLive();toast('ส่งคำสั่งไม่สำเร็จ')});
+ if(!farmDb||!telemetryConnected)return;
+ var seq=++pumpSeq; pumpWanted=on; pumpError=''; refreshLive();
+ farmDb.ref('smartfarm/control/pump').set({on:on,mode:'manual',updatedAt:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(seq!==pumpSeq)return;toast('ส่งคำสั่งแล้ว')}).catch(function(e){if(seq!==pumpSeq)return;pumpWanted=null;pumpError=e.message;refreshLive();toast('ส่งคำสั่งไม่สำเร็จ')});
 }
 function liveCards(){
  var t=telemetry||{}, age=typeof t.updatedAt==='number'?Date.now()-t.updatedAt:Infinity;
@@ -451,6 +463,7 @@ function liveCards(){
  function num(k,unit){return typeof t[k]==='number'&&Number.isFinite(t[k])?esc(t[k])+unit:'—'}
  function lcdNum(k,w){return (typeof t[k]==='number'&&Number.isFinite(t[k])?t[k].toFixed(1):'--.-').padStart(w,' ').replace(/ /g,'&nbsp;')}
  var colors={RED:'#ef4444',GREEN:'#22c55e',BLUE:'#3b82f6',YELLOW:'#eab308',CYAN:'#06b6d4',PURPLE:'#a855f7',WHITE:'#eeeeee'};
+ var desired=pumpWanted!==null?pumpWanted:pumpCommand&&typeof pumpCommand.on==='boolean'?pumpCommand.on:null;
  var color=Object.prototype.hasOwnProperty.call(colors,t.rgbColor)?t.rgbColor:'—';
  function tile(icon,name,pin,value,detail){return '<article class="card iot-tile"><div class="head"><span class="iot-icon">'+icon+'</span><span class="sub">'+pin+'</span></div><h2>'+name+'</h2><div class="iot-value">'+value+'</div><div class="sub">'+detail+'</div></article>'}
  return '<section id="iot-live"><div class="head"><div><h2>อุปกรณ์ Smart Farm</h2><span class="sub">'+esc(status)+'</span></div><span class="chip">'+(fresh?'LIVE':'รอข้อมูล / ล่าสุด')+'</span></div><div class="iot-grid">'+
@@ -459,10 +472,10 @@ function liveCards(){
  tile('💧','DHT11 · ความชื้น','GPIO 17',num('humidity',' %'),'ความชื้นสัมพัทธ์')+
  tile('📡','HC-SR04 · ระยะทาง','GPIO 18 / 19',num('distance',' cm'),'ตรวจจับวัตถุที่ผ่านเซ็นเซอร์')+
  tile('🥚','จำนวนไข่','HC-SR04',num('count',' ฟอง'),fresh?'อัปเดตจากตัวนับเดียวกับ LCD':'รอข้อมูลล่าสุดจาก ESP32')+
- '<article class="card iot-tile pump-tile"><div class="head"><span class="iot-icon">💧</span><span class="sub">GPIO 26 · Relay</span></div><h2>ควบคุมปั๊มน้ำ</h2><div class="iot-value">'+(fresh&&typeof t.pumpStatus==='boolean'?(t.pumpStatus?'เปิด (ON)':'ปิด (OFF)'):'รอ ESP32 ยืนยัน')+'</div><div class="sub">โหมด Manual · ไม่มีการตั้งเวลา</div><div class="pump-actions"><button data-k="pump:on" '+(!telemetryConnected||pumpBusy?'disabled':'')+'>⏻ เปิดปั๊มน้ำ</button><button data-k="pump:off" '+(!telemetryConnected||pumpBusy?'disabled':'')+'>■ ปิดปั๊มน้ำ</button></div><div class="sub">คำสั่งล่าสุด: '+(pumpCommand&&typeof pumpCommand.on==='boolean'?(pumpCommand.on?'ON':'OFF'):'ยังไม่มี')+' · '+(pumpBusy?'กำลังส่งคำสั่ง':pumpError?esc(pumpError):!telemetryConnected?'ไม่ได้เชื่อมต่อ Firebase':'รอการยืนยันจากอุปกรณ์')+'</div></article>'+
+ '<article class="card iot-tile pump-tile"><div class="head"><span class="iot-icon">💧</span><span class="sub">GPIO 26 · Relay</span></div><h2>ควบคุมปั๊มน้ำ</h2><div class="iot-value">'+(desired!==null?(desired?'เปิด (ON)':'ปิด (OFF)'):'—')+'</div><div class="sub">สถานะคำสั่ง · Manual</div><div class="pump-actions"><button data-k="pump:on" '+(!telemetryConnected?'disabled':'')+'>⏻ เปิดปั๊มน้ำ</button><button data-k="pump:off" '+(!telemetryConnected?'disabled':'')+'>■ ปิดปั๊มน้ำ</button></div><div class="sub">คำสั่งล่าสุด: '+(pumpCommand&&typeof pumpCommand.on==='boolean'?(pumpCommand.on?'ON':'OFF'):'ยังไม่มี')+' · '+(pumpError?esc(pumpError):!telemetryConnected?'ไม่ได้เชื่อมต่อ Firebase':'สถานะจริง: '+(fresh&&typeof t.pumpStatus==='boolean'?(t.pumpStatus?'ON':'OFF'):'—'))+'</div></article>'+
  '</div><p class="sub">ข้อมูลจาก Firebase: smartfarm/telemetry · '+(Number.isFinite(t.updatedAt)?esc(new Date(t.updatedAt).toLocaleString('th-TH')):'ยังไม่มีเวลาอัปเดต')+'</p></section>';
 }
-function refreshLive(){var el=$('iot-live');if(el)el.outerHTML=liveCards()}
+function refreshLive(){var el=$('iot-live');if(el){var next=liveCards();if(el._liveMarkup!==next){el.outerHTML=next;var current=$('iot-live');if(current)current._liveMarkup=next;}}}
 function pDash(){return '<div class="stack"><section class="welcome"><div><h1>Smart Farm Dashboard</h1><p>รวมข้อมูลและสถานะการทำงานของฟาร์ม</p><div class="wbox">ESP32 · IoT Monitoring</div></div>'+ART+'</section>'+liveCards()+pStat()+pMsg()+'</div>'}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function opt(items,selected){return items.map(function(x){return '<option value="'+esc(x)+'"'+(x===selected?' selected':'')+'>'+esc(x)+'</option>'}).join('')}
@@ -581,13 +594,13 @@ document.addEventListener("input",function(e){
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&(S.menu||S.mob)){S.menu=null;S.mob=false;render()}});
 window.addEventListener("hashchange",function(){S.mob=false;S.menu=null;S.q="";render();$("main").scrollTop=0});
 var farmApp,farmAuth,activeUser=null;
-applyTheme();render();setInterval(refreshLive,5000);
+applyTheme();render();setInterval(function(){if(activeUser && !document.querySelector(".shell").hidden)refreshLive()},5000);
 $("showPass").onclick=function(){var p=$("loginPassword");p.type=p.type==="password"?"text":"password";this.textContent=p.type==="password"?"แสดง":"ซ่อน"};
 try{farmApp=firebase.initializeApp(firebaseConfig);farmAuth=farmApp.auth();
 farmAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function(){
 var manualLogin=false; var loginAudioReady=false;
 $("loginForm").onsubmit=async function(e){e.preventDefault();manualLogin=true;var audio=$("loginSound");audio.currentTime=0;audio.play().catch(function(){});$("loginSubmit").disabled=true;$("loginSubmit").classList.add("busy");$("loginMsg").textContent="กำลังเข้าสู่ระบบ...";try{await farmAuth.signInWithEmailAndPassword($("loginEmail").value.trim(),$("loginPassword").value);$("loginPassword").value=""}catch(err){manualLogin=false;$("loginSound").pause();$("loginSound").currentTime=0;var card=$("loginForm");card.classList.remove("loginError");void card.offsetWidth;card.classList.add("loginError");$("loginMsg").textContent="เข้าสู่ระบบไม่สำเร็จ: "+(err.code||err.message||"Unknown error")}finally{$("loginSubmit").classList.remove("busy");$("loginSubmit").disabled=false}};
-farmAuth.onAuthStateChanged(function(user){if(user){if(activeUser===user.uid)return;activeUser=user.uid;var gate=$("loginGate");var animate=manualLogin;manualLogin=false;if(animate && location.hash!=="#dashboard")history.replaceState(null,"", "#dashboard");var hole=$("blackHole");if(animate){gate.classList.add("sucked");setTimeout(function(){if(activeUser!==user.uid)return;for(var j=0;j<8;j++){var star=document.createElement("i");star.style.setProperty("--a",(j*137.508)+"deg");star.style.setProperty("--delay",(-j%19/16)+"s");hole.appendChild(star)}var copy=document.createElement("div");copy.className="sucked-copy";copy.innerHTML="<h2>Smart Farm</h2><p>เข้าสู่ระบบสำเร็จ</p>";hole.appendChild(copy);hole.hidden=false;hole.classList.add("active")},0)}else{gate.classList.add("leaving")}setTimeout(function(){if(activeUser!==user.uid)return;gate.hidden=true;hole.hidden=true;hole.classList.remove("active");hole.querySelectorAll("i,.sucked-copy").forEach(function(el){el.remove()});document.querySelector(".shell").hidden=false;render();farmConnect()},animate?1500:430)}else{clearTimeout(farmTimer);farmReady=false;if(farmDb){farmDb.ref('smartfarm/dashboard').off();farmDb.ref('smartfarm/telemetry').off();farmDb.ref('smartfarm/control/pump').off();farmDb.ref('.info/connected').off();}if(activeUser){location.reload();return}$("loginGate").hidden=false;document.querySelector(".shell").hidden=true;$("loginSubmit").disabled=false;$("loginMsg").textContent=""}});
+farmAuth.onAuthStateChanged(function(user){if(user){if(activeUser===user.uid)return;activeUser=user.uid;var gate=$("loginGate");var animate=manualLogin;manualLogin=false;if(animate && location.hash!=="#dashboard")history.replaceState(null,"", "#dashboard");var hole=$("blackHole");gate.hidden=true;function enterDashboard(){if(activeUser!==user.uid)return;hole.hidden=true;hole.classList.remove("active");hole.querySelectorAll(".sucked-copy").forEach(function(el){el.remove()});document.querySelector(".shell").hidden=false;render();farmConnect()}if(animate&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){var copy=document.createElement("div");copy.className="sucked-copy";copy.textContent="Smart Farm";hole.appendChild(copy);hole.hidden=false;setTimeout(enterDashboard,700)}else{enterDashboard()}}else{clearTimeout(farmTimer);farmReady=false;if(farmDb){farmDb.ref('smartfarm/dashboard').off();farmDb.ref('smartfarm/telemetry').off();farmDb.ref('smartfarm/control/pump').off();farmDb.ref('.info/connected').off();}if(activeUser){location.reload();return}$("loginGate").hidden=false;document.querySelector(".shell").hidden=true;$("loginSubmit").disabled=false;$("loginMsg").textContent=""}});
 }).catch(function(e){$("loginMsg").textContent="ตั้งค่าการเข้าสู่ระบบไม่สำเร็จ: "+e.message});}catch(e){$("loginMsg").textContent="โหลด Firebase ไม่สำเร็จ: "+e.message}
 
 })();
