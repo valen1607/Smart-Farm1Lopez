@@ -487,7 +487,7 @@ function liveCards(){
  tile('📡','HC-SR04 · ระยะทาง','GPIO 18 / 19',num('distance',' cm'),'ตรวจจับวัตถุที่ผ่านเซ็นเซอร์')+
  tile('🥚','จำนวนไข่','HC-SR04',num('count',' ฟอง'),fresh?'อัปเดตจากตัวนับเดียวกับ LCD':'รอข้อมูลล่าสุดจาก ESP32')+
  tile('🌱','ความชื้นในดิน','GPIO 34',num('soilMoisture',' %'),'<div style="height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin-bottom:10px"><div style="height:100%;width:'+(soil===null?0:soil)+'%;background:'+soilColor+'"></div></div>'+soilLabel+' · ADC: '+num('soilRaw',''))+
- '<article class="card iot-tile pump-tile"><div class="head"><span class="iot-icon">💧</span><span class="sub">GPIO 26 · Relay</span></div><h2>ควบคุมปั๊มน้ำ</h2><div class="iot-value">'+(fresh&&typeof t.pumpStatus==='boolean'?(t.pumpStatus?'เปิด (ON)':'ปิด (OFF)'):'—')+'</div><div class="sub">สถานะจาก ESP32 · '+(fresh&&t.pumpMode==='auto'?'AUTO':fresh&&t.pumpMode==='manual'?'MANUAL':'—')+'</div><div class="pump-actions"><button data-k="pump:on" '+(!fresh?'disabled':'')+'>เปิดปั๊ม</button><button data-k="pump:off" '+(!telemetryConnected?'disabled':'')+'>ปิดปั๊ม</button></div><div class="pump-actions pump-modes"><button data-k="pump:auto" aria-pressed="'+(fresh&&t.pumpMode==='auto')+'" '+(!fresh||soil===null?'disabled':'')+'>AUTO</button><button data-k="pump:manual" aria-pressed="'+(fresh&&t.pumpMode==='manual')+'" '+(!telemetryConnected?'disabled':'')+'>MANUAL</button></div><div class="sub">คำสั่งล่าสุด: '+(pumpCommand?(pumpCommand.mode==='auto'?'AUTO':pumpCommand.on?'ON':'OFF / MANUAL'):'—')+' · '+(pumpError?esc(pumpError):'รอสถานะยืนยันจาก ESP32')+'</div><div class="sub">AUTO: ต่ำกว่า 30% เปิด · 70% ขึ้นไปปิด · ทำงานสูงสุด 10 วินาที พัก 30 วินาที</div></article>'+
+ '<article class="card iot-tile pump-tile"><div class="head"><span class="iot-icon">💧</span><span class="sub">GPIO 26 · Relay</span></div><h2>ควบคุมปั๊มน้ำ</h2><div class="iot-value">'+(fresh&&typeof t.pumpStatus==='boolean'?(t.pumpStatus?'เปิด (ON)':'ปิด (OFF)'):'—')+'</div><div class="sub">สถานะจาก ESP32 · '+(fresh&&t.pumpMode==='auto'?'AUTO':fresh&&t.pumpMode==='manual'?'MANUAL':'—')+'</div><div class="pump-actions"><button data-k="pump:on" aria-pressed="'+(fresh&&t.pumpStatus===true)+'" '+(!fresh?'disabled':'')+'>เปิดปั๊ม</button><button data-k="pump:off" aria-pressed="'+(fresh&&t.pumpStatus===false)+'" '+(!telemetryConnected?'disabled':'')+'>ปิดปั๊ม</button></div><div class="pump-actions pump-modes"><button data-k="pump:auto" aria-pressed="'+(fresh&&t.pumpMode==='auto')+'" '+(!fresh||soil===null?'disabled':'')+'>AUTO</button><button data-k="pump:manual" aria-pressed="'+(fresh&&t.pumpMode==='manual')+'" '+(!telemetryConnected?'disabled':'')+'>MANUAL</button></div><div class="sub">คำสั่งล่าสุด: '+(pumpCommand?(pumpCommand.mode==='auto'?'AUTO':pumpCommand.on?'ON':'OFF / MANUAL'):'—')+' · '+(pumpError?esc(pumpError):'รอสถานะยืนยันจาก ESP32')+'</div><div class="sub">AUTO: ต่ำกว่า 30% เปิด · 70% ขึ้นไปปิด · ทำงานสูงสุด 10 วินาที พัก 30 วินาที</div></article>'+
  '</div><p class="sub">ข้อมูลจาก Firebase: smartfarm/telemetry · '+(Number.isFinite(t.updatedAt)?esc(new Date(t.updatedAt).toLocaleString('th-TH')):'ยังไม่มีเวลาอัปเดต')+'</p></section>';
 }
 function paintRGB(){var colors={RED:"#ff0000",GREEN:"#00ff00",BLUE:"#0000ff",YELLOW:"#ffff00",CYAN:"#00ffff",PURPLE:"#ff00ff",WHITE:"#ffffff"};var dot=$("live-rgb-dot"),name=$("live-rgb-name");if(dot&&name){dot.style.background=colors[liveRGB]||"transparent";name.textContent=colors[liveRGB]?liveRGB:"—";}}
@@ -651,5 +651,24 @@ farmAuth.onAuthStateChanged(function(user){if(user){if(activeUser===user.uid)ret
 #loginGate .loginCard:not(.sucked) input:focus{box-shadow:0 0 0 3px #8b5cf633!important}
 #loginGate #loginSubmit:hover:not(:disabled){filter:brightness(1.12)}
 }
+</style><style>
+/* Persistent neon mode indicator, independent of telemetry redraws. */
+#iot-live .pump-modes button[aria-pressed="true"] {
+ background:linear-gradient(135deg,#166534,#16a34a)!important;
+ border:1px solid #86efac!important;
+ box-shadow:0 0 0 1px #4ade80,0 0 12px #22c55ecc,0 0 25px #22c55e88,inset 0 0 12px #86efac55!important;
+ position:relative;z-index:1;
+}
+#iot-live .pump-modes button[aria-pressed="false"] {box-shadow:none!important;}
+@media(prefers-reduced-motion:no-preference){
+@keyframes neonModePulse {50%{filter:brightness(1.18) drop-shadow(0 0 5px #4ade80);}}
+#iot-live .pump-modes button[aria-pressed="true"] {animation:neonModePulse 1.8s ease-in-out infinite!important;}
+}
+</style><style>
+#iot-live .pump-actions:not(.pump-modes) button[aria-pressed="false"]{background:var(--bd)!important;color:var(--fg)!important;border-color:var(--bd)!important;box-shadow:none!important;filter:none!important}
+#iot-live .pump-actions:not(.pump-modes) button[aria-pressed="true"]{position:relative;z-index:1;color:white!important}
+#iot-live button[data-k="pump:on"][aria-pressed="true"]{background:#15803d!important;border-color:#86efac!important;box-shadow:0 0 12px #22c55ecc,0 0 25px #22c55e88!important}
+#iot-live button[data-k="pump:off"][aria-pressed="true"]{background:#b91c1c!important;border-color:#fca5a5!important;box-shadow:0 0 12px #ef4444cc,0 0 25px #ef444488!important}
+@media(prefers-reduced-motion:no-preference){#iot-live button[data-k="pump:on"][aria-pressed="true"],#iot-live button[data-k="pump:off"][aria-pressed="true"]{animation:pumpGlowPulse 1.8s ease-in-out infinite!important}@keyframes pumpGlowPulse{50%{filter:brightness(1.22)}}}
 </style></body>
 </html>
