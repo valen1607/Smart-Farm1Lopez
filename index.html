@@ -340,12 +340,12 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 #loginGate .loginLights,#loginGate::before,#loginGate::after{display:none!important}
 #blackHole{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#090911;overflow:hidden;pointer-events:none}
 #blackHole[hidden]{display:none!important}
-#blackHole .aura{position:absolute;width:min(98vmin,880px);height:min(98vmin,880px);border-radius:50%;background:radial-gradient(circle,transparent 27%,#e8c9ff 29%,#a16aff 31%,rgba(111,55,255,.85) 34%,rgba(46,144,255,.55) 40%,rgba(119,45,210,.28) 48%,transparent 69%);animation:auraPulse .75s ease-out both}
+#blackHole .aura{position:absolute;width:196vmin;height:196vmin;border-radius:50%;background:radial-gradient(circle,transparent 27%,#e8c9ff 29%,#a16aff 31%,rgba(111,55,255,.85) 34%,rgba(46,144,255,.55) 40%,rgba(119,45,210,.28) 48%,transparent 69%);animation:auraPulse .75s ease-out both}
 @keyframes auraPulse{0%{transform:scale(.7);opacity:.55}45%{transform:scale(1);opacity:1}100%{transform:scale(1.12);opacity:.85}}
 #blackHole .aura{animation:auraPulse .75s ease-out both!important}
-#blackHole .orbit{position:absolute;width:min(90vmin,810px);height:min(31vmin,276px);border:2px solid #a78bfa;border-radius:50%;transform:rotate(-22deg)}
-#blackHole .ring{position:absolute;width:min(44vmin,396px);height:min(44vmin,396px);border:4px solid #7655c8;border-top-color:#ffd49b;border-bottom-color:#73dfff;border-radius:50%;animation:ultraSpin .65s linear infinite}
-#blackHole .core{position:absolute;width:min(40vmin,360px);height:min(40vmin,360px);background:#000;border-radius:50%}
+#blackHole .orbit{position:absolute;width:180vmin;height:62vmin;border:2px solid #a78bfa;border-radius:50%;transform:rotate(-22deg)}
+#blackHole .ring{position:absolute;width:88vmin;height:88vmin;border:4px solid #7655c8;border-top-color:#ffd49b;border-bottom-color:#73dfff;border-radius:50%;animation:ultraSpin .65s linear infinite}
+#blackHole .core{position:absolute;width:80vmin;height:80vmin;background:#000;border-radius:50%}
 #blackHole .sucked-copy{position:absolute;background:#1c2030;border:1px solid #7665aa;border-radius:12px;padding:16px 28px;color:white;text-align:center;animation:ultraSuck .65s ease-in both}
 @keyframes ultraSpin{to{transform:rotate(360deg)}}
 @keyframes ultraSuck{from{transform:scale(1);opacity:1}to{transform:rotate(35deg) scale(.03);opacity:0}}
