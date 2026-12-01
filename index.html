@@ -356,7 +356,11 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 @keyframes henBob{50%{transform:translateY(-3px) rotate(-1.5deg)}}
 @keyframes henBobBack{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-3px) rotate(-1.5deg)}}
 @media(prefers-reduced-motion:reduce){.feed-scene *{animation:none!important;transition:none!important}}
-</style></head>
+</style>
+<style>
+#pt-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:#0009;backdrop-filter:blur(7px);animation:ptFade .25s ease both;color:var(--fg)}.pt-dialog{width:min(100%,480px);max-height:90vh;overflow:auto;padding:24px;border:1px solid #36b98577;border-radius:22px;background:var(--card);box-shadow:0 24px 90px #0008,0 0 30px #26c78422;animation:ptIn .32s cubic-bezier(.2,.8,.2,1) both}.pt-head{display:flex;align-items:center;gap:12px}.pt-head h2{font-size:19px;margin:4px 0}.pt-head small{font-size:10px;letter-spacing:2px;color:#37b980}.pt-icon{font-size:30px;color:#38c58b;background:#2db77c20;border:1px solid #38c58b55;border-radius:14px;padding:8px 14px}.pt-dialog button{cursor:pointer;border:1px solid var(--bd);background:var(--muted);color:var(--fg);border-radius:10px;padding:10px;transition:transform .18s,box-shadow .18s,background .18s}.pt-dialog button:hover:not(:disabled){box-shadow:0 0 12px #36b98544;transform:translateY(-1px)}.pt-dialog button:active:not(:disabled){transform:scale(.97)}.pt-dialog button:disabled{opacity:.5;cursor:default}.pt-close{margin-left:auto;font-size:20px}.pt-note,.pt-range-label{color:var(--mfg);font-size:12px}.pt-label{display:flex;justify-content:space-between;margin:20px 0 10px;font-weight:600;font-size:13px}.pt-label span,.pt-label strong{color:#37b980}.pt-time{display:flex;gap:10px;align-items:center;margin:8px 0;animation:ptIn .25s ease both}.pt-time span{color:#37b980}.pt-time input{flex:1;min-width:0;background:var(--muted);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit}.pt-time button{color:#ef6666;font-size:18px;padding:5px 14px}#pt-add{width:100%;border-style:dashed;color:#37b980}#pt-duration{width:100%;accent-color:#37b980}.pt-range-label{display:flex;justify-content:space-between}.pt-dialog footer{display:flex;gap:10px;margin-top:16px}.pt-dialog footer button{flex:1}#pt-save{flex:2;background:#168454;color:white;border-color:#37b980}#pt-error{color:#ef6666;font-size:12px}.pt-out{animation:ptFade .25s reverse both!important}.pt-out .pt-dialog{animation:ptIn .25s reverse both!important}@keyframes ptFade{from{opacity:0}to{opacity:1}}@keyframes ptIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){#pt-overlay,.pt-dialog,.pt-time{animation-duration:.01ms!important}}
+</style>
+</head>
 <body>
 
 
@@ -393,7 +397,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var PAGES=[["dashboard","หน้าแรก","⌂"],["messages","แจ้งเตือน","🔔"],["statistics","สถิติ","▥"],["devices","อุปกรณ์","⚙"],["profile","โปรไฟล์","☺"],["manage","จัดการฟาร์ม","✎"]];
+var PAGES=[["dashboard","หน้าแรก","⌂"],["messages","แจ้งเตือน","🔔"],["statistics","สถิติ","▥"],["devices","อุปกรณ์","⚙"],["profile","โปรไฟล์","☺"]];
 var S={col:false,mob:false,menu:null,q:"",irr:65,clim:true,
  zones:[["โรงเรือน A",52,"🏠"],["โรงเรือน B",38,"🏠"],["โรงเรือน C",61,"🏠"],["แปลงกลางแจ้ง 1",47,"☀"],["แปลงกลางแจ้ง 2",66,"☀"],["แปลงผักสวนครัว",44,"🌱"]].map(function(z){return{n:z[0],m:z[1],i:z[2],on:true}}),
  pop:[["ปั๊มน้ำ","💧",false],["พัดลมระบายอากาศ","🌀",false],["ไฟเสริมแสง","💡",false],["วาล์วหมอกน้ำ","🌧",false]].map(function(d){return{n:d[0],i:d[1],on:d[2]}}),
@@ -542,7 +546,7 @@ function liveCards(){
  '</div><p class="sub">ข้อมูลจาก Firebase: smartfarm/telemetry · '+(Number.isFinite(t.updatedAt)?esc(new Date(t.updatedAt).toLocaleString('th-TH')):'ยังไม่มีเวลาอัปเดต')+'</p></section>';
 }
 function paintRGB(){var colors={RED:"#ff0000",GREEN:"#00ff00",BLUE:"#0000ff",YELLOW:"#ffff00",CYAN:"#00ffff",PURPLE:"#ff00ff",WHITE:"#ffffff"};var dot=$("live-rgb-dot"),name=$("live-rgb-name");if(dot&&name){dot.style.background=colors[liveRGB]||"transparent";name.textContent=colors[liveRGB]?liveRGB:"—";}}
-function refreshLive(){refreshRealPanels();paintEggCount();var el=$('iot-live');if(el){var next=liveCards();if(el._liveMarkup!==next){var egg=$("live-egg-count");el.outerHTML=next;var replacement=$("live-egg-count");if(egg&&replacement){replacement.replaceWith(egg);paintEggCount();}var current=$('iot-live');if(current){current._liveMarkup=next;current.querySelectorAll(".iot-tile").forEach(function(tile){tile.classList.add("live-refresh")});}}}}
+function refreshLive(){var health=$("farm-health");if(health){var hm=farmHealth();if(health._markup!==hm){health.outerHTML=hm;$("farm-health")._markup=hm;}}refreshRealPanels();paintEggCount();var el=$('iot-live');if(el){var next=liveCards();if(el._liveMarkup!==next){var egg=$("live-egg-count");el.outerHTML=next;var replacement=$("live-egg-count");if(egg&&replacement){replacement.replaceWith(egg);paintEggCount();}var current=$('iot-live');if(current){current._liveMarkup=next;current.querySelectorAll(".iot-tile").forEach(function(tile){tile.classList.add("live-refresh")});}}}}
 
 var feederConfig=null, feederDraft=null, feederError='', feederBusy=false;
 function feederConnect(){farmDb.ref('smartfarm/control/feeder/config').on('value',function(s){feederConfig=s.val();if(!feederDraft)paintFeeder();},function(e){feederError=e.message;paintFeeder();});}
@@ -585,7 +589,13 @@ document.addEventListener('click',async function(e){var b=e.target.closest('[dat
 function pDash(){return '<div class="stack"><section class="welcome"><div><h1>Smart Farm Dashboard</h1><p>รวมข้อมูลและสถานะการทำงานของฟาร์ม</p><div class="wbox">ESP32 · IoT Monitoring</div></div>'+ART+'</section>'+liveCards()+feederPanel()+pStat()+pMsg()+'</div>'}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function opt(items,selected){return items.map(function(x){return '<option value="'+esc(x)+'"'+(x===selected?' selected':'')+'>'+esc(x)+'</option>'}).join('')}
-function pManage(){
+function farmHealth(){
+ var t=telemetry||{}, online=freshData();
+ var items=[['🌡️','DHT11',Number.isFinite(t.temperature)&&Number.isFinite(t.humidity),'อุณหภูมิ / ความชื้น'],['📡','HC-SR04',Number.isFinite(t.distance),'ระยะทาง'],['🌱','Soil Moisture',Number.isFinite(t.soilMoisture),'ความชื้นดิน'],['▣','LCD',t.lcdConnected===true,'การเชื่อมต่อ I2C'],['🐔','Servo',t.feederReady===true,'สถานะพร้อมใช้งาน'],['💧','Relay',typeof t.pumpStatus==='boolean','สถานะคำสั่งจากบอร์ด']];
+ return '<section id="farm-health" class="card fm-health"><div class="head"><h2>ตรวจสอบระบบ</h2><span class="fm-pill '+(online?'good':'bad')+'">'+(online?'● ESP32 ONLINE':'● ESP32 OFFLINE')+'</span></div><p class="sub">ตรวจสอบจากข้อมูลล่าสุด ไม่ใช่การทดสอบฮาร์ดแวร์โดยตรง</p><div class="fm-grid">'+items.map(function(x){return '<div class="fm-item"><span class="fm-icon">'+x[0]+'</span><div><b>'+x[1]+'</b><div class="sub">'+x[3]+'</div></div><span class="fm-pill '+(online&&x[2]?'good':'bad')+'">'+(!online?'ออฟไลน์':x[2]?'มีข้อมูล':'ตรวจสอบ')+'</span></div>'}).join('')+'</div></section>';
+}
+function pManage(){return '<div class="stack fm-page"><section class="card fm-hero"><div><div class="fm-eyebrow">SMART FARM / CONTROL CENTER</div><h1>ศูนย์จัดการฟาร์ม</h1><p class="sub">ควบคุมอุปกรณ์ ตรวจสอบระบบ และจัดการพื้นที่ในหน้าเดียว</p></div><div class="fm-grid">'+[['📍','สถานที่',S.locations.length],['🌱','แปลง / โรงเรือน',S.zones.length],['⚙','อุปกรณ์ที่ลงทะเบียน',S.devs.length]].map(x=>'<div class="fm-item"><span class="fm-icon">'+x[0]+'</span><div><div class="sub">'+x[1]+'</div><strong style="font-size:26px">'+x[2]+'</strong></div></div>').join('')+'</div></section>'+farmHealth()+liveCards()+feederPanel()+legacyManage()+'</div>'}
+function legacyManage(){
  var zones=S.zones.map(function(z,i){return '<tr><td>'+esc(z.n)+'</td><td>'+esc(z.location||'-')+'</td><td>'+esc(z.m)+'%</td><td><button data-k="edit:zones:'+i+'">แก้ไข</button> <button data-k="del:zones:'+i+'">ลบ</button></td></tr>'}).join('');
  var loc=S.locations.map(function(x,i){return '<tr><td>'+esc(x.n)+'</td><td><button data-k="edit:locations:'+i+'">แก้ไข</button> <button data-k="del:locations:'+i+'">ลบ</button></td></tr>'}).join('');
  var dev=S.devs.map(function(d,i){return '<tr><td>'+esc(d.i)+' '+esc(d.n)+'</td><td>'+esc(d.z)+'</td><td>'+(d.on?'เปิด':'ปิด')+'</td><td><button data-k="edit:devs:'+i+'">แก้ไข</button> <button data-k="del:devs:'+i+'">ลบ</button></td></tr>'}).join('');
@@ -637,7 +647,7 @@ function pProf(){
   '<div class="inner"><b>การตั้งค่า</b><div class="ev" style="align-items:center;padding:10px 0"><span>การแจ้งเตือน</span>'+sw("f:notif",S.prof.notif,"การแจ้งเตือน")+'</div><div class="ev" style="align-items:center"><span>โหมดประหยัดน้ำ</span>'+sw("f:water",S.prof.water,"โหมดประหยัดน้ำ")+'</div></div>'+
   '</div></section>'
 }
-var VIEW={manage:pManage,dashboard:pDash,devices:pDevices,messages:pMsg,statistics:pStat,profile:pProf};
+var VIEW={dashboard:pDash,devices:pDevices,messages:pMsg,statistics:pStat,profile:pProf};
 
 var motionRoute=null;
 function render(focusK){
@@ -668,6 +678,22 @@ function render(focusK){
   var q=$("q");if(q&&S.qf){q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
 
+
+function openPumpTimer(){
+ if(document.getElementById('pt-overlay'))return;
+ const old=pumpCommand||{}, previous=document.activeElement;
+ const overlay=document.createElement('div');overlay.id='pt-overlay';
+ overlay.innerHTML=`<section class="pt-dialog" role="dialog" aria-modal="true" aria-labelledby="pt-title"><header class="pt-head"><div class="pt-icon">◷</div><div><small>SMART FARM / WATER TIMER</small><h2 id="pt-title">ตั้งเวลารดน้ำอัตโนมัติ</h2></div><button type="button" class="pt-close" aria-label="ปิด">×</button></header><p class="pt-note">กำหนดเวลารดน้ำประจำวัน · เวลาไทย (UTC+7)</p><div class="pt-label">ตารางเวลารดน้ำ <span id="pt-count"></span></div><div id="pt-times"></div><button type="button" id="pt-add">＋ เพิ่มเวลา</button><div class="pt-label">ระยะเวลาเปิดปั๊ม <strong id="pt-seconds"></strong></div><input id="pt-duration" type="range" min="1" max="10" step="1"><div class="pt-range-label"><span>1 วินาที</span><span>10 วินาที</span></div><p id="pt-error" role="alert"></p><footer><button type="button" class="pt-cancel">ยกเลิก</button><button type="button" id="pt-save">บันทึกและเปิด TIMER</button></footer></section>`;
+ document.body.appendChild(overlay);const dialog=overlay.querySelector('.pt-dialog');const motion=(el,frames,ms)=>el.animate(frames,{duration:ms,easing:'cubic-bezier(.22,.8,.25,1)',fill:'both'});const opening=[motion(overlay,[{opacity:0},{opacity:1}],450),motion(dialog,[{opacity:0,transform:'translateY(32px) scale(.86)'},{opacity:1,transform:'translateY(0) scale(1)'}],450)];const q=x=>overlay.querySelector(x), list=q('#pt-times'), slider=q('#pt-duration');let busy=false,closing=false;
+ function countRows(){q('#pt-count').textContent=list.children.length+' / 12';q('#pt-add').disabled=list.children.length>=12||busy;}
+ function add(v){if(list.children.length>=12)return;const row=document.createElement('div');row.className='pt-time';row.innerHTML='<span>◷</span><input type="time" aria-label="เวลารดน้ำ" required><button type="button" aria-label="ลบเวลา">×</button>';row.querySelector('input').value=v;row.querySelector('button').onclick=()=>{if(busy)return;row.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(12px)'}],{duration:180,fill:'forwards'}).finished.then(()=>{row.remove();countRows()})};list.appendChild(row);countRows();}
+ (Array.isArray(old.times)&&old.times.length?old.times:['07:00','17:00']).slice(0,12).forEach(add);
+ slider.value=Math.max(1,Math.min(10,Number(old.duration)||10));function duration(){q('#pt-seconds').textContent=slider.value+' วินาที'}slider.oninput=duration;duration();q('#pt-add').onclick=()=>{add('');list.lastElementChild.querySelector('input').focus()};
+ function close(){if(busy||closing)return;closing=true;document.removeEventListener('keydown',key);overlay.style.pointerEvents='none';const os=getComputedStyle(overlay),ds=getComputedStyle(dialog),opacity=os.opacity,transform=ds.transform,dialogOpacity=ds.opacity;opening.forEach(a=>a.cancel());const exits=[motion(overlay,[{opacity},{opacity:0}],450),motion(dialog,[{opacity:dialogOpacity,transform},{opacity:0,transform:'translateY(28px) scale(.86)'}],450)];Promise.allSettled(exits.map(a=>a.finished)).then(()=>{overlay.remove();if(previous&&previous.isConnected)previous.focus({preventScroll:true})})}
+ function key(e){if(e.key==='Escape')close();if(e.key==='Tab'){const els=[...overlay.querySelectorAll('button:not(:disabled),input:not(:disabled)')];if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===els.at(-1)){e.preventDefault();els[0].focus()}}}
+ document.addEventListener('keydown',key);q('.pt-close').onclick=close;q('.pt-cancel').onclick=close;overlay.onclick=e=>{if(e.target===overlay)close()};q('.pt-close').focus({preventScroll:true});
+ q('#pt-save').onclick=async()=>{if(busy)return;const times=[...list.querySelectorAll('input')].map(x=>x.value);if(!times.length||times.some(x=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(x))||new Set(times).size!==times.length){q('#pt-error').textContent='กรุณาใส่เวลาให้ครบและไม่ซ้ำกัน';return}busy=true;overlay.querySelectorAll('button,input').forEach(x=>x.disabled=true);q('#pt-save').textContent='กำลังบันทึก…';q('#pt-error').textContent='';try{await farmDb.ref('smartfarm/control/pump').set({mode:'timer',on:false,times:times.sort(),duration:Number(slider.value),updatedAt:firebase.database.ServerValue.TIMESTAMP});busy=false;close();setTimeout(()=>toast('บันทึกเวลารดน้ำแล้ว · รอ ESP32 ยืนยัน'),460)}catch(e){busy=false;overlay.querySelectorAll('button,input').forEach(x=>x.disabled=false);countRows();q('#pt-save').textContent='บันทึกและเปิด TIMER';q('#pt-error').textContent='บันทึกไม่สำเร็จ: '+e.message;toast('บันทึกเวลารดน้ำไม่สำเร็จ')}};
+}
 /* ---------- events ---------- */
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-k]"),k=b&&b.dataset.k;
@@ -678,12 +704,7 @@ document.addEventListener("click",function(e){
     farmDb.ref('smartfarm/control/eggReset').set({id:farmDb.ref('smartfarm/control/eggReset').push().key,updatedAt:firebase.database.ServerValue.TIMESTAMP}).then(function(){toast('ส่งคำสั่ง RESET แล้ว · รอ ESP32 ยืนยัน')}).catch(function(e){toast('ส่งคำสั่งไม่สำเร็จ: '+e.message)});return;
   }
   if(k==="pump:on"||k==="pump:off"){sendPump(k==="pump:on");return}
-  if(k==="pump:timer"){
-    var old=pumpCommand||{}, raw=prompt('เวลารดน้ำ (HH:MM คั่นด้วยจุลภาค)',(old.times||['07:00','17:00']).join(',')); if(raw===null)return;
-    var times=[...new Set(raw.split(',').map(x=>x.trim()))]; if(times.length>12||times.some(x=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(x))){toast('กรุณาระบุเวลาให้ถูกต้อง');return;}
-    var d=prompt('ระยะเวลารดน้ำ 1–10 วินาที',old.duration||10); if(d===null)return; d=Number(d);if(!Number.isInteger(d)||d<1||d>10){toast('กรุณาระบุ 1–10 วินาที');return;}
-    farmDb.ref('smartfarm/control/pump').set({mode:'timer',on:false,times:times,duration:d,updatedAt:firebase.database.ServerValue.TIMESTAMP}).then(()=>toast('บันทึกเวลารดน้ำแล้ว')).catch(()=>toast('บันทึกไม่สำเร็จ'));return;
-  }
+  if(k==="pump:timer"){openPumpTimer();return}
   if(k==="pump:auto"||k==="pump:manual"){sendPump(false,k==="pump:auto"?"auto":"manual");return}
   S.qf=false;
   if(k==="col"){S.col=!S.col;render(k);return}
@@ -795,5 +816,28 @@ farmAuth.onAuthStateChanged(function(user){if(user){if(activeUser===user.uid)ret
 @keyframes flockBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px) rotate(-2deg)}}
 @keyframes flockBobBack{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-5px) rotate(-2deg)}}
 @media(prefers-reduced-motion:reduce){.feed-scene .farm-chicken *{animation:none!important}}
-</style></body>
+</style><style>
+#iot-live .pump-tile .pump-motion{height:66px;position:relative;overflow:hidden;border:1px solid var(--bd);border-radius:12px;margin:12px 0;display:flex;align-items:center;gap:14px;padding:0 14px;background:linear-gradient(110deg,#1686c015,transparent)}
+.pump-motion svg{width:58px;height:48px;flex:none}.pump-motion .rotor{transform-origin:24px 24px}.pump-motion .water{stroke-dasharray:5 8;opacity:0;transition:opacity .35s}.pump-motion.running .rotor{animation:pmSpin 1s linear infinite}.pump-motion.running .water{opacity:1;animation:pmFlow .55s linear infinite}.pump-motion.running{box-shadow:inset 0 0 20px #22c55e20}.pump-motion strong{font-size:13px}.pump-motion small{display:block;opacity:.7;font-size:11px}.pump-motion.pending{animation:pmPending .7s ease-in-out infinite alternate}.pump-motion.flash{animation:pmFlash .55s ease-out}.pump-motion .rotor{transition:opacity .3s}@keyframes pmSpin{to{transform:rotate(360deg)}}@keyframes pmFlow{to{stroke-dashoffset:-26}}@keyframes pmPending{to{opacity:.65}}@keyframes pmFlash{50%{transform:scale(.98);filter:brightness(1.3)}}
+@media(prefers-reduced-motion:reduce){.pump-motion,.pump-motion *{animation:none!important;transition:none!important}}
+</style><script>
+(function(){
+ const motion=document.createElement('div');motion.className='pump-motion';motion.innerHTML='<svg viewBox="0 0 80 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#1686c022" stroke="#38bdf8" stroke-width="2"/><g class="rotor" fill="#38bdf8"><path d="M24 24 Q8 4 24 8 Q35 10 24 24 M24 24 Q44 8 40 24 Q38 35 24 24 M24 24 Q40 44 24 40 Q13 38 24 24 M24 24 Q4 40 8 24 Q10 13 24 24"/><circle cx="24" cy="24" r="4"/></g><path d="M45 24 H76" stroke="#38bdf8" stroke-width="9" opacity=".18" stroke-linecap="round"/><path class="water" d="M45 24 H76" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/></svg><div><strong></strong><small></small></div>';
+ let last='',pending=null,timeout=0,clickedAt=0;
+ function paint(){const tile=document.querySelector('#iot-live .pump-tile');if(!tile)return;if(motion.parentNode!==tile){tile.querySelector('.pump-actions').before(motion);motion.querySelector('.rotor').style.animationDelay=-(performance.now()%1000)+'ms';motion.querySelector('.water').style.animationDelay=-(performance.now()%550)+'ms';}const fresh=freshData(), actual=fresh&&typeof telemetry.pumpStatus==='boolean'?telemetry.pumpStatus:null;if(pending!==null&&actual===pending&&performance.now()-clickedAt>650)pending=null;const state=actual===null?'unknown':actual?'on':'off';motion.classList.toggle('running',pending!==null?pending:actual===true);motion.classList.toggle('stopping',pending===false);motion.classList.toggle('confirmed',pending===null&&actual===true);motion.classList.toggle('pending',pending!==null);motion.querySelector('strong').textContent=pending!==null?(pending?'กำลังสั่งเปิดปั๊ม…':'กำลังสั่งปิดปั๊ม…'):actual===null?'รอข้อมูล ESP32':actual?'กำลังสูบน้ำ':'ปั๊มน้ำหยุดทำงาน';motion.querySelector('small').textContent=pending!==null?'รอสถานะยืนยันจาก ESP32':actual===null?'ไม่ทราบสถานะจริง':'สถานะที่ ESP32 รายงาน';if(last!==state){last=state;motion.classList.remove('flash');void motion.offsetWidth;motion.classList.add('flash')}}
+ document.addEventListener('click',e=>{const b=e.target.closest('button[data-k="pump:on"],button[data-k="pump:off"]');if(!b||b.disabled||!farmDb||!telemetryConnected)return;pending=b.dataset.k==='pump:on';clickedAt=performance.now();motion.classList.remove('flash');void motion.offsetWidth;motion.classList.add('flash');setTimeout(paint,700);clearTimeout(timeout);timeout=setTimeout(()=>{pending=null;paint()},8000);paint();},true);
+ const original=refreshLive;refreshLive=function(){original.apply(this,arguments);if(pumpError)pending=null;paint()};const originalRender=render;render=function(){if(motion.isConnected)motion.remove();originalRender.apply(this,arguments);paint()};paint();
+})();
+</script><style>
+.feed-time button[data-feed^="remove:"],#pt-times .pt-time button{width:48px!important;height:48px!important;min-width:48px!important;flex:0 0 48px!important;display:grid!important;place-items:center;padding:0!important;font-size:32px!important;font-weight:600!important;line-height:1!important;color:#ef4444!important;background:#ef444419!important;border:1px solid #ef444477!important;border-radius:12px!important;transition:transform .18s,background .18s,box-shadow .18s!important;cursor:pointer}
+.feed-time button[data-feed^="remove:"]:hover,#pt-times .pt-time button:hover{background:#ef44443b!important;box-shadow:0 0 14px #ef444455!important;transform:scale(1.06)}
+.feed-time button[data-feed^="remove:"]:active,#pt-times .pt-time button:active{transform:scale(.88)}
+#iot-live .pump-tile .pump-motion{height:108px;gap:16px;transition:background .35s,box-shadow .35s,border-color .35s;background:#1686c012}
+.pump-motion svg{width:112px;height:76px;overflow:visible}.pump-motion .rotor{transform-box:view-box;transform-origin:24px 24px}.pump-motion.running{background:#16a34a22!important;border-color:#22c55e!important;box-shadow:inset 0 0 25px #22c55e33,0 0 16px #22c55e33!important}.pump-motion.running .water{stroke-width:6;opacity:1}.pump-motion.stopping{background:#ef444422!important;border-color:#ef4444!important}.pump-motion strong{font-size:15px}.pump-motion.pending{animation:none}.pump-motion.flash{animation:pmFlash .65s ease-out}.pump-motion.running .rotor{animation:pmSpin 1s linear infinite}.pump-motion.running .water{animation:pmFlow .55s linear infinite}
+@media(prefers-reduced-motion:reduce){.pump-motion,.pump-motion *{animation:none!important;transition:none!important}}
+</style><style>#pt-overlay,#pt-overlay .pt-dialog{animation:none!important}#pt-overlay .pt-close{width:48px;height:48px;flex-shrink:0;font-size:26px;line-height:1;padding:0}#pt-overlay .pt-close:focus:not(:focus-visible){outline:none}</style></body>
 </html>
+
+<style>
+.fm-hero{padding:24px;background:linear-gradient(125deg,rgba(38,174,119,.12),transparent 75%);border:1px solid rgba(38,174,119,.35)}.fm-eyebrow{font-size:11px;letter-spacing:2px;color:#39b887;font-weight:700}.fm-hero h1{margin:8px 0}.fm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}.fm-item{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid var(--bd);border-radius:14px;background:var(--card);transition:transform .22s,box-shadow .22s}.fm-item:hover{transform:translateY(-3px);box-shadow:0 5px 20px #239b7022}.fm-icon{font-size:24px}.fm-pill{margin-left:auto;white-space:nowrap;font-size:11px;border-radius:20px;padding:6px 9px}.fm-pill.good{color:#39b887;background:#39b88718}.fm-pill.bad{color:#e99b58;background:#e99b5818}.fm-health{padding:20px}.fm-page .manage-table tbody:empty:after{content:'ยังไม่มีรายการ — กดเพิ่มใหม่เพื่อเริ่มต้น';display:block;padding:18px;color:var(--muted)}
+</style>
