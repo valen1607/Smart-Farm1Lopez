@@ -478,6 +478,17 @@ function sendPump(on,mode){
  var seq=++pumpSeq; pumpWanted=mode==="auto"?null:on; pumpError=''; refreshLive();
  farmDb.ref('smartfarm/control/pump').set({on:on,mode:mode,updatedAt:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(seq!==pumpSeq)return;toast('ส่งคำสั่งแล้ว · รอ ESP32 ยืนยัน')}).catch(function(e){if(seq!==pumpSeq)return;pumpWanted=null;pumpError=e.message;refreshLive();toast('ส่งคำสั่งไม่สำเร็จ')});
 }
+function boardClock(t,fresh){
+ var ms=t.boardTime;
+ if(!Number.isFinite(ms)||ms<1700000000000||ms>4102444800000)return '<div class="sub" style="margin-top:10px">🕒 รอซิงก์เวลาจาก ESP32</div>';
+ var d=new Date(ms), zone='Asia/Bangkok';
+ var date=d.toLocaleDateString('th-TH',{timeZone:zone,day:'numeric',month:'long',year:'numeric'});
+ var time=d.toLocaleTimeString('th-TH',{timeZone:zone,hour12:false});
+ var parts=d.toLocaleDateString('sv-SE',{timeZone:zone}).split('-');
+ var next=new Date(Date.UTC(Number(parts[0]),Number(parts[1]),1));
+ var reset=next.toLocaleDateString('th-TH',{timeZone:zone,day:'numeric',month:'long',year:'numeric'});
+ return '<div style="margin-top:10px;line-height:1.8;color:#60a5fa">📅 '+esc(date)+'<br>🕒 '+esc(time)+' น.</div><div class="sub">'+(fresh?'เวลาจาก ESP32':'เวลาล่าสุดจาก ESP32 · ออฟไลน์')+'<br>🔄 RESET ครั้งถัดไป: '+esc(reset)+' เวลา 00:00 น.</div>';
+}
 function liveCards(){
  var t=telemetry||{}, age=typeof t.updatedAt==='number'?Date.now()-t.updatedAt:Infinity;
  var fresh=telemetryConnected&&age>=-10000&&age<15000;
@@ -496,7 +507,7 @@ function liveCards(){
  tile('🌡','DHT11 · อุณหภูมิ','GPIO 17',num('temperature',' °C'),'อุณหภูมิในโรงเรือน')+
  tile('💧','DHT11 · ความชื้น','GPIO 17',num('humidity',' %'),'ความชื้นสัมพัทธ์')+
  tile('📡','HC-SR04 · ระยะทาง','GPIO 18 / 19',num('distance',' cm'),'ตรวจจับวัตถุที่ผ่านเซ็นเซอร์')+
- tile('🥚','จำนวนไข่','HC-SR04','<span id="live-egg-count">'+(liveEggCount===undefined?num('count',' ฟอง'):Number.isInteger(liveEggCount)&&liveEggCount>=0?esc(liveEggCount)+' ฟอง':'—')+'</span>',(fresh?'อัปเดตจากตัวนับเดียวกับ LCD':'รอข้อมูลล่าสุดจาก ESP32')+'<div class="sub" style="margin-top:8px">📅 RESET ทุกต้นเดือน เวลา 00:00 น. (เวลาไทย)<br>'+ (fresh && t.eggMonth===thaiMonth()?'🟢 ESP32 ยืนยันเดือนปัจจุบัน':'รอ ESP32 ยืนยันรอบเดือน') +'</div><button class="egg-reset" data-k="egg:reset" '+(!fresh?'disabled':'')+'>↻ RESET จำนวนไข่</button>')+
+ tile('🥚','จำนวนไข่','HC-SR04','<span id="live-egg-count">'+(liveEggCount===undefined?num('count',' ฟอง'):Number.isInteger(liveEggCount)&&liveEggCount>=0?esc(liveEggCount)+' ฟอง':'—')+'</span>',(fresh?'อัปเดตจากตัวนับเดียวกับ LCD':'รอข้อมูลล่าสุดจาก ESP32')+boardClock(t,fresh)+'<div class="sub" style="margin-top:8px">'+ (fresh && t.eggMonth===thaiMonth()?'🟢 ESP32 ยืนยันเดือนปัจจุบัน':'รอ ESP32 ยืนยันรอบเดือน') +'</div><button class="egg-reset" data-k="egg:reset" '+(!fresh?'disabled':'')+'>↻ RESET จำนวนไข่</button>')+
  tile('🌱','ความชื้นในดิน','GPIO 34',num('soilMoisture',' %'),'<div style="height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin-bottom:10px"><div style="height:100%;width:'+(soil===null?0:soil)+'%;background:'+soilColor+'"></div></div>'+soilLabel+' · ADC: '+num('soilRaw',''))+
  '<article class="card iot-tile pump-tile"><div class="head"><span class="iot-icon">💧</span><span class="sub">GPIO 26 · Relay</span></div><h2>ควบคุมปั๊มน้ำ</h2><div class="iot-value">'+(fresh&&typeof t.pumpStatus==='boolean'?(t.pumpStatus?'เปิด (ON)':'ปิด (OFF)'):'—')+'</div><div class="sub">สถานะจาก ESP32 · '+(fresh&&t.pumpMode==='auto'?'AUTO':fresh&&t.pumpMode==='manual'?'MANUAL':'—')+'</div><div class="pump-actions"><button data-k="pump:on" aria-pressed="'+(fresh&&t.pumpStatus===true)+'" '+(!fresh?'disabled':'')+'>เปิดปั๊ม</button><button data-k="pump:off" aria-pressed="'+(fresh&&t.pumpStatus===false)+'" '+(!telemetryConnected?'disabled':'')+'>ปิดปั๊ม</button></div><div class="pump-actions pump-modes"><button data-k="pump:auto" aria-pressed="'+(fresh&&t.pumpMode==='auto')+'" '+(!fresh||soil===null?'disabled':'')+'>AUTO</button><button data-k="pump:manual" aria-pressed="'+(fresh&&t.pumpMode==='manual')+'" '+(!telemetryConnected?'disabled':'')+'>MANUAL</button></div><div class="sub">คำสั่งล่าสุด: '+(pumpCommand?(pumpCommand.mode==='auto'?'AUTO':pumpCommand.on?'ON':'OFF / MANUAL'):'—')+' · '+(pumpError?esc(pumpError):'รอสถานะยืนยันจาก ESP32')+'</div><div class="sub">AUTO: ต่ำกว่า 30% เปิด · 70% ขึ้นไปปิด · ทำงานสูงสุด 10 วินาที พัก 30 วินาที</div></article>'+
  '</div><p class="sub">ข้อมูลจาก Firebase: smartfarm/telemetry · '+(Number.isFinite(t.updatedAt)?esc(new Date(t.updatedAt).toLocaleString('th-TH')):'ยังไม่มีเวลาอัปเดต')+'</p></section>';
