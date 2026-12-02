@@ -678,23 +678,23 @@ function pProf(){
 }
 var VIEW={dashboard:pDash,devices:pDevices,messages:pMsg,statistics:pStat,profile:pProf};
 
-var motionRoute=null, motionUntil=0, motionTimer=0, motionPending=false;
+var motionRoute=null, motionUntil=0, motionTimer=0, motionPending=false, pageAnimations=[];
 function enterPageMotion(page){
   if(document.querySelector('.shell').hidden)return;
   clearTimeout(motionTimer);
-  var nodes=Array.from(page.querySelectorAll('.welcome,#iot-live > .head,.iot-tile,.card:not(.iot-tile)'));
-  nodes=nodes.filter(function(el){return !nodes.some(function(parent){return parent!==el && parent.contains(el) && !parent.querySelector('.iot-tile');});});
+  pageAnimations.forEach(function(a){a.cancel()});pageAnimations=[];
+  var nodes=Array.from(page.querySelectorAll('.welcome,#iot-live > .head,.card'));
+  nodes=nodes.filter(function(el){return !nodes.some(function(parent){return parent!==el&&parent.contains(el);});});
   if(!nodes.length)nodes=Array.from(page.children);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('sfMotionTest')){motionUntil=0;return;}
-  motionUntil=Date.now()+1900;
+  var duration=1100, lead=240, stagger=150;
+  var total=lead+Math.max(0,nodes.length-1)*stagger+duration;
+  motionUntil=Date.now()+total+200;
+  function play(el,frames,options){try{pageAnimations.push(el.animate(frames,options));}catch(e){console.warn('Page motion:',e);}}
   nodes.forEach(function(el,i){
-    var delay=Math.min(i*125,800);
-    el.animate([{opacity:0,transform:'translateY(75px) scale(.94)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:950,delay:delay,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+    play(el,[{opacity:0,transform:'translate3d(0,90px,0) scale(.93)'},{opacity:.96,transform:'translate3d(0,-3px,0) scale(1.005)',offset:.82},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],{duration:duration,delay:lead+i*stagger,easing:'cubic-bezier(.22,.75,.25,1)',fill:'backwards'});
   });
-  page.querySelectorAll('.donut-progress').forEach(function(el,i){el.animate([{strokeDashoffset:100},{strokeDashoffset:getComputedStyle(el).getPropertyValue('--offset').trim()}],{duration:1000,delay:400+i*100,easing:'ease-out',fill:'backwards'});});
-  motionTimer=setTimeout(function(){motionUntil=0;if(motionPending){motionPending=false;refreshLive();paintFeeder();}},1950);
+  motionTimer=setTimeout(function(){motionUntil=0;pageAnimations=[];if(motionPending){motionPending=false;refreshLive();paintFeeder();}},total+100);
 }
-document.addEventListener('keydown',function(e){if(e.altKey && e.shiftKey && e.code==='KeyM' && !document.querySelector('.shell').hidden){e.preventDefault();sessionStorage.setItem('sfMotionTest','1');enterPageMotion($('page'));}});
 function holdMotionRefresh(){if(Date.now()<motionUntil){motionPending=true;return true;}return false;}
 function render(focusK){setTimeout(paintFan,0);
   renderSide();renderTop();
@@ -803,7 +803,7 @@ farmAuth.onAuthStateChanged(function(user){if(user){if(activeUser===user.uid)ret
  let last='',pending=null,timeout=0,clickedAt=0;
  function paint(){const tile=document.querySelector('#iot-live .pump-tile');if(!tile)return;if(motion.parentNode!==tile){tile.querySelector('.pump-actions').before(motion);motion.querySelector('.rotor').style.animationDelay=-(performance.now()%1000)+'ms';motion.querySelector('.water').style.animationDelay=-(performance.now()%550)+'ms';}const fresh=freshData(), actual=fresh&&typeof telemetry.pumpStatus==='boolean'?telemetry.pumpStatus:null;if(pending!==null&&actual===pending&&performance.now()-clickedAt>650)pending=null;const state=actual===null?'unknown':actual?'on':'off';motion.classList.toggle('running',actual===true);motion.classList.toggle('stopping',pending===false);motion.classList.toggle('confirmed',pending===null&&actual===true);motion.classList.toggle('pending',pending!==null);motion.querySelector('strong').textContent=pending!==null?(pending?'กำลังสั่งเปิดปั๊ม…':'กำลังสั่งปิดปั๊ม…'):actual===null?'รอข้อมูล ESP32':actual?'กำลังสูบน้ำ':'ปั๊มน้ำหยุดทำงาน';motion.querySelector('small').textContent=pending!==null?'รอสถานะยืนยันจาก ESP32':actual===null?'ไม่ทราบสถานะจริง':'สถานะที่ ESP32 รายงาน';if(last!==state){last=state;motion.classList.remove('flash');void motion.offsetWidth;motion.classList.add('flash')}}
  document.addEventListener('click',e=>{const b=e.target.closest('button[data-k="pump:on"],button[data-k="pump:off"]');if(!b||b.disabled||!farmDb||!telemetryConnected)return;pending=b.dataset.k==='pump:on';clickedAt=performance.now();motion.classList.remove('flash');void motion.offsetWidth;motion.classList.add('flash');setTimeout(paint,700);clearTimeout(timeout);timeout=setTimeout(()=>{pending=null;paint()},8000);paint();},true);
- const original=refreshLive;refreshLive=function(){original.apply(this,arguments);if(pumpError)pending=null;paint()};const originalRender=render;render=function(){if(motion.isConnected)motion.remove();originalRender.apply(this,arguments);paint()};paint();
+ const original=refreshLive;refreshLive=function(){original.apply(this,arguments);if(pumpError)pending=null;paint()};const originalRender=render;render=function(){if(motion.isConnected && (motionRoute!==route() || Date.now()>=motionUntil))motion.remove();originalRender.apply(this,arguments);paint()};paint();
 })();
 
 })();
