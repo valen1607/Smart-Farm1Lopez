@@ -428,6 +428,7 @@ function farmConnect(){
  try{
   if(!window.firebase)throw Error('โหลด Firebase SDK ไม่สำเร็จ');
   farmDb=farmApp.database();farmReady=false;loadMonth(); feederConnect();
+  farmDb.ref('.info/serverTimeOffset').on('value',function(s){serverOffset=Number(s.val())||0;refreshLive()});
   farmDb.ref('.info/connected').on('value',function(s){telemetryConnected=s.val()===true;refreshLive()});
   farmDb.ref('smartfarm/control/fertilizerPump').on('value',function(s){fertilizerCommand=s.val();refreshLive()},function(e){pumpError=e.message;refreshLive()});
   farmDb.ref('smartfarm/control/pump').on('value',function(s){pumpCommand=s.val();refreshLive()},function(e){pumpError=e.message;refreshLive()});
@@ -502,6 +503,7 @@ function renderTop(){
 var liveRGB=null;
 var liveEggCount=undefined;
 var artPreviousEgg=null;function paintEggCount(){var el=$("live-egg-count");if(el){var n=liveEggCount===undefined?(telemetry||{}).count:liveEggCount;el.textContent=Number.isInteger(n)&&n>=0?n+" ฟอง":"—";if(freshData()&&Number.isInteger(n)){if(artPreviousEgg!==null&&n>artPreviousEgg&&el.animate)el.animate([{transform:"scale(1)",color:"inherit"},{transform:"scale(1.14)",color:"#fbbf24"},{transform:"scale(1)",color:"inherit"}],{duration:650});artPreviousEgg=n;}else artPreviousEgg=null;}}
+var serverOffset=0;
 var telemetry=null, telemetryState='รอข้อมูลจาก ESP32', telemetryConnected=false;
 var pumpCommand=null,fertilizerCommand=null,pumpBusy=false,pumpError='',pumpWanted=null,pumpSeq=0;
 function sendFertilizerPump(on){if(!farmDb||!telemetryConnected)return;farmDb.ref('smartfarm/control/fertilizerPump').set({on:on,mode:'manual',updatedAt:firebase.database.ServerValue.TIMESTAMP}).then(function(){toast('ส่งคำสั่งปั๊มปุ๋ยแล้ว · รอ ESP32 ยืนยัน')}).catch(function(e){toast('ส่งคำสั่งปั๊มปุ๋ยไม่สำเร็จ: '+e.message)});}
@@ -548,9 +550,9 @@ function deviceArt(kind,t,fresh,colors,color,soil){
  return `<div class="device-art ${valid?'art-live':'art-idle'} art-${kind}" style="--art-hue:${hue}"><svg viewBox="0 0 180 104" aria-hidden="true">${art}</svg><span>${valid?label:'รอข้อมูลล่าสุด'}</span></div>`;
 }
 function liveCards(){
- var t=telemetry||{}, age=typeof t.updatedAt==='number'?Date.now()-t.updatedAt:Infinity;
- var fresh=telemetryConnected&&age>=-10000&&age<15000;
- var status=fresh?'ได้รับข้อมูลล่าสุด':telemetryState+(telemetry?' · ข้อมูลล่าสุดอาจไม่เป็นปัจจุบัน':'');
+ var t=telemetry||{}, age=telemetryAge();
+ var fresh=freshData();
+ var status=connectionLabel()+' · '+(Number.isFinite(age)?'ข้อมูลล่าสุด '+Math.max(0,Math.floor(age/1000))+' วินาทีที่แล้ว':telemetryState);
  function num(k,unit){return typeof t[k]==='number'&&Number.isFinite(t[k])?esc(t[k])+unit:'—'}
  function lcdNum(k,w){return (typeof t[k]==='number'&&Number.isFinite(t[k])?t[k].toFixed(1):'--.-').padStart(w,' ').replace(/ /g,'&nbsp;')}
  var colors={RED:'#ff0000',GREEN:'#00ff00',BLUE:'#0000ff',YELLOW:'#ffff00',CYAN:'#00ffff',PURPLE:'#ff00ff',WHITE:'#ffffff'};
@@ -626,7 +628,7 @@ function opt(items,selected){return items.map(function(x){return '<option value=
 function farmHealth(){
  var t=telemetry||{}, online=freshData();
  var items=[['🌡️','DHT11',Number.isFinite(t.temperature)&&Number.isFinite(t.humidity),'อุณหภูมิ / ความชื้น'],['📡','HC-SR04',Number.isFinite(t.distance),'ระยะทาง'],['🌱','Soil Moisture',Number.isFinite(t.soilMoisture),'ความชื้นดิน'],['▣','LCD',t.lcdConnected===true,'การเชื่อมต่อ I2C'],['🐔','Servo',t.feederReady===true,'สถานะพร้อมใช้งาน'],['💧','Relay',typeof t.pumpStatus==='boolean','สถานะคำสั่งจากบอร์ด']];
- return '<section id="farm-health" class="card fm-health"><div class="head"><h2>ตรวจสอบระบบ</h2><span class="fm-pill '+(online?'good':'bad')+'">'+(online?'● ESP32 ONLINE':'● ESP32 OFFLINE')+'</span></div><p class="sub">ตรวจสอบจากข้อมูลล่าสุด ไม่ใช่การทดสอบฮาร์ดแวร์โดยตรง</p><div class="fm-grid">'+items.map(function(x){return '<div class="fm-item"><span class="fm-icon">'+x[0]+'</span><div><b>'+x[1]+'</b><div class="sub">'+x[3]+'</div></div><span class="fm-pill '+(online&&x[2]?'good':'bad')+'">'+(!online?'ออฟไลน์':x[2]?'มีข้อมูล':'ตรวจสอบ')+'</span></div>'}).join('')+'</div></section>';
+ return '<section id="farm-health" class="card fm-health"><div class="head"><h2>ตรวจสอบระบบ</h2><span class="fm-pill '+(online?'good':'bad')+'">'+('● '+connectionLabel())+'</span></div><p class="sub">ตรวจสอบจากข้อมูลล่าสุด ไม่ใช่การทดสอบฮาร์ดแวร์โดยตรง</p><div class="fm-grid">'+items.map(function(x){return '<div class="fm-item"><span class="fm-icon">'+x[0]+'</span><div><b>'+x[1]+'</b><div class="sub">'+x[3]+'</div></div><span class="fm-pill '+(online&&x[2]?'good':'bad')+'">'+(!online?'ออฟไลน์':x[2]?'มีข้อมูล':'ตรวจสอบ')+'</span></div>'}).join('')+'</div></section>';
 }
 function pManage(){return '<div class="stack fm-page"><section class="card fm-hero"><div><div class="fm-eyebrow">SMART FARM / CONTROL CENTER</div><h1>ศูนย์จัดการฟาร์ม</h1><p class="sub">ควบคุมอุปกรณ์ ตรวจสอบระบบ และจัดการพื้นที่ในหน้าเดียว</p></div><div class="fm-grid">'+[['📍','สถานที่',S.locations.length],['🌱','แปลง / โรงเรือน',S.zones.length],['⚙','อุปกรณ์ที่ลงทะเบียน',S.devs.length]].map(x=>'<div class="fm-item"><span class="fm-icon">'+x[0]+'</span><div><div class="sub">'+x[1]+'</div><strong style="font-size:26px">'+x[2]+'</strong></div></div>').join('')+'</div></section>'+farmHealth()+liveCards()+feederPanel()+legacyManage()+'</div>'}
 function legacyManage(){
@@ -665,7 +667,9 @@ function legacyDevices(){
   return '<section class="card page"><h1>อุปกรณ์</h1><p>อุปกรณ์ทั้งหมดที่เชื่อมต่อกับฟาร์ม</p><div class="gz">'+(l.length?l.map(function(d){var i=S.devs.indexOf(d);return '<div class="inner"><div class="dev" style="background:none;box-shadow:none;padding:0"><div class="r"><div style="display:flex;gap:12px;align-items:center"><span class="ic" style="opacity:'+(d.on?1:.4)+'" aria-hidden="true">'+d.i+'</span><div><b>'+d.n+'</b><div class="sub">'+d.z+'</div></div></div>'+sw("d:"+i,d.on,d.n+" "+d.z)+'</div></div></div>'}).join(""):'<p class="sub">ไม่พบอุปกรณ์ที่ค้นหา</p>')+'</div></section>'
 }
 var realNotes=[], previousLive=null;
-function freshData(){return telemetryConnected&&telemetry&&Number.isFinite(telemetry.updatedAt)&&Date.now()-telemetry.updatedAt<15000&&Date.now()-telemetry.updatedAt>=-10000;}
+function telemetryAge(){return telemetry&&Number.isFinite(telemetry.updatedAt)?Date.now()+serverOffset-telemetry.updatedAt:Infinity;}
+function freshData(){var age=telemetryAge();return telemetryConnected&&age>=-10000&&age<30000;}
+function connectionLabel(){if(!telemetryConnected)return "Firebase กำลังเชื่อมต่อใหม่";if(!Number.isFinite(telemetryAge()))return "รอข้อมูล ESP32";return freshData()?"ESP32 ONLINE":"ESP32 OFFLINE";}
 function addRealNote(text){realNotes.unshift({text:text,time:Date.now()});realNotes=realNotes.slice(0,50);if(S.menu==='bell'||!S.menu)renderTop();}
 function observeTelemetry(){if(!freshData())return;var t=telemetry,old=previousLive;previousLive={count:t.count,pumpStatus:t.pumpStatus,pumpMode:t.pumpMode,soilMoisture:t.soilMoisture};if(!old){addRealNote('ได้รับข้อมูลจาก ESP32');return;}if(Number.isInteger(t.count)&&t.count!==old.count)addRealNote('จำนวนไข่: '+t.count+' ฟอง');if(typeof t.pumpStatus==='boolean'&&t.pumpStatus!==old.pumpStatus){addRealNote('ESP32 รายงาน: ปั๊มน้ำ'+(t.pumpStatus?'เปิด':'ปิด'));toast(t.pumpStatus?'เปิดปั๊มน้ำแล้ว':'ปิดปั๊มน้ำแล้ว');}if(['auto','manual','timer'].includes(t.pumpMode)&&t.pumpMode!==old.pumpMode)addRealNote('โหมดปั๊มน้ำ: '+t.pumpMode.toUpperCase());if(Number.isFinite(t.soilMoisture)&&t.soilMoisture<30&&(!Number.isFinite(old.soilMoisture)||old.soilMoisture>=30))addRealNote('ดินแห้ง: '+t.soilMoisture+'%');}
 function pMsg(){return '<section class="card page" id="real-messages"><h1>แจ้งเตือนจริง</h1><p>เหตุการณ์จาก ESP32 ระหว่างเปิดเว็บ</p><ul class="list">'+(realNotes.length?realNotes.map(function(n){return '<li><span class="av">🔔</span><div style="flex:1"><b>'+esc(n.text)+'</b><div class="sub">'+esc(new Date(n.time).toLocaleString('th-TH'))+'</div></div></li>'}).join(''):'<li>ยังไม่มีการแจ้งเตือน</li>')+'</ul></section>';}
